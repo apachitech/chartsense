@@ -78,21 +78,29 @@ Deno.serve(async (req: Request) => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const supabaseAnonKey =
+    Deno.env.get("SUPABASE_ANON_KEY") ??
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
+    req.headers.get("apikey") ??
+    "";
   const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return jsonResponse({ detail: "Supabase environment not configured." }, 500);
   }
+  if (!token) {
+    return jsonResponse({ detail: "Authentication required." }, 401);
+  }
 
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: authHeader } },
+    global: { headers: { Authorization: `Bearer ${token}` } },
   });
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser(token);
   if (authError || !user) {
     return jsonResponse({ detail: "Authentication required." }, 401);
   }

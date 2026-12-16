@@ -161,3 +161,8 @@ create policy "chart_uploads_delete_own"
     bucket_id = 'chart-uploads'
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
+
+-- Explicit table & sequence grants (RLS enforces auth.uid() = user_id)
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on public.analyses, public.analysis_images, public.user_settings to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;

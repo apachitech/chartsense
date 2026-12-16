@@ -23,7 +23,7 @@ This guide runs ChartSense **without Render or any Python server**:
      npx.cmd supabase db push
      ```
 
-This creates `public.analyses`, `public.analysis_images`, `public.user_settings`, strict RLS policies, and the private `chart-uploads` storage bucket.
+This creates `public.analyses`, `public.analysis_images`, `public.user_settings`, explicit `authenticated` / `service_role` table grants, strict RLS policies, and the private `chart-uploads` storage bucket.
 
 ---
 
@@ -36,8 +36,8 @@ npx.cmd supabase secrets set GEMINI_API_KEY=AIza...your_key_here
 # Optional defaults:
 npx.cmd supabase secrets set GEMINI_MODEL=gemini-2.5-flash VISION_PROVIDER=gemini DEFAULT_MIN_RR=1.5
 
-# Deploy the Edge Function (JWT verification enabled)
-npx.cmd supabase functions deploy analyze
+# Deploy the Edge Function (ES256 JWT verification is enforced inside the function via auth.getUser(token))
+npx.cmd supabase functions deploy analyze --no-verify-jwt
 ```
 
 *(Note: Individual users can also save or override their own Gemini API key and default risk/R:R inside the **Settings** tab once signed in.)*
@@ -46,16 +46,19 @@ npx.cmd supabase functions deploy analyze
 
 ## Step 3 — Deploy the Frontend (Vercel, Netlify, or Cloudflare Pages)
 
-In **Supabase Dashboard → Project Settings → API**, copy:
+In **Supabase Dashboard → Project Settings → API Keys**, copy:
 - **Project URL** (`VITE_SUPABASE_URL`)
-- **anon public key** (`VITE_SUPABASE_ANON_KEY`)
+- **Publishable key** (`VITE_SUPABASE_PUBLISHABLE_KEY`, e.g. `sb_publishable_...` — legacy `VITE_SUPABASE_ANON_KEY` also works)
+
+> **Security:** Never put your `SUPABASE_SECRET_KEY` (`sb_secret_...`) in `frontend/.env.local` or any frontend hosting environment variable.
 
 ### Vercel (or Netlify / Cloudflare Pages)
 1. Import this repository and set **Root Directory** to `frontend`.
 2. Build Command: `npm run build` · Output Directory: `dist`.
 3. Add Environment Variables:
    - `VITE_SUPABASE_URL` = `https://YOUR_PROJECT_REF.supabase.co`
-   - `VITE_SUPABASE_ANON_KEY` = `your-anon-key`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` = `sb_publishable_your_key_here`
+   - *(Optional)* `VITE_MT5_BRIDGE_URL` = `http://127.0.0.1:8000` (if pairing with your local Windows MT5 FastAPI backend)
 4. Deploy! ([vercel.json](file:///c:/Users/XPRISTO/Desktop/Forex-signal/frontend/vercel.json) and [_redirects](file:///c:/Users/XPRISTO/Desktop/Forex-signal/frontend/public/_redirects) are already included.)
 
 ### Supabase Auth Redirect URL
@@ -65,7 +68,7 @@ In **Supabase Dashboard → Authentication → URL Configuration**, set **Site U
 
 ## Step 4 — Test Locally Against Your Supabase Backend
 
-1. Copy `frontend/.env.example` to `frontend/.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+1. Copy `frontend/.env.example` to `frontend/.env.local` and fill in `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (and optionally `VITE_MT5_BRIDGE_URL`).
 2. Run:
    ```powershell
    cd frontend

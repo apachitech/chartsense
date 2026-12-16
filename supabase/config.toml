@@ -20,4 +20,5 @@ enabled = true
 site_url = "http://localhost:5173"
 
 [functions.analyze]
-verify_jwt = true
+# Asymmetric ES256 JWTs are verified inside analyze/index.ts via supabase.auth.getUser(token)
+verify_jwt = false
