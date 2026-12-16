@@ -29,18 +29,67 @@ This creates `public.analyses`, `public.analysis_images`, `public.user_settings`
 
 ## Step 2 — Set Your Gemini Secret & Deploy the `analyze` Edge Function
 
+> **Windows PowerShell note:** Always use `npx.cmd` (not `npx`) so PowerShell's script execution policy does not block it. Docker is **not** required to deploy to Supabase Cloud.
+>
+> **Prerequisite:** Have your Gemini API key ready (`AIza...`). See [GEMINI-API-KEY.md](GEMINI-API-KEY.md) if you still need to create one.
+
+### Step 2.1 — Open PowerShell in Your Project Folder
 ```powershell
-# Set your Gemini API key as a Supabase Edge Function secret
-npx.cmd supabase secrets set GEMINI_API_KEY=AIza...your_key_here
-
-# Optional defaults:
-npx.cmd supabase secrets set GEMINI_MODEL=gemini-2.5-flash VISION_PROVIDER=gemini DEFAULT_MIN_RR=1.5
-
-# Deploy the Edge Function (ES256 JWT verification is enforced inside the function via auth.getUser(token))
-npx.cmd supabase functions deploy analyze --no-verify-jwt
+cd C:\Users\XPRISTO\Desktop\Forex-signal
 ```
 
-*(Note: Individual users can also save or override their own Gemini API key and default risk/R:R inside the **Settings** tab once signed in.)*
+### Step 2.2 — Sign In to the Supabase CLI
+```powershell
+npx.cmd supabase login
+```
+- If prompted `Ok to proceed? (y)`, type `y` and press **Enter**.
+- Press **Enter** to open your browser, sign in to Supabase, and paste the verification code if requested.
+- Expected output: `Finished supabase login.`
+
+### Step 2.3 — Link This Folder to Your Supabase Project
+Find your **Project Reference ID** in **Supabase Dashboard → Project Settings → General** (`YOUR_PROJECT_REF`), then run:
+```powershell
+npx.cmd supabase link --project-ref YOUR_PROJECT_REF
+```
+- Enter your Supabase **database password** if prompted.
+- Expected output: `Finished supabase link.`
+
+### Step 2.4 — Save Your Gemini API Key as a Supabase Secret
+Replace `AIzaYOUR_REAL_KEY_HERE` with your actual Gemini API key:
+```powershell
+npx.cmd supabase secrets set GEMINI_API_KEY="AIzaYOUR_REAL_KEY_HERE" GEMINI_MODEL="gemini-2.5-flash" VISION_PROVIDER="gemini" DEFAULT_MIN_RR="1.5"
+```
+Confirm the secrets are registered (prints names and hashes, never raw values):
+```powershell
+npx.cmd supabase secrets list
+```
+*(Alternative: you can add these same 4 secrets in **Supabase Dashboard → Edge Functions → Secrets**. Individual users can also save or override their own Gemini API key and default risk/R:R inside the **Settings** tab once signed in.)*
+
+### Step 2.5 — Deploy the `analyze` Edge Function
+```powershell
+npx.cmd supabase functions deploy analyze --no-verify-jwt
+```
+- Bundles `supabase/functions/analyze/index.ts` together with all shared modules in `supabase/functions/_shared/`.
+- **Why `--no-verify-jwt`?** Projects using asymmetric `ES256` JWTs can fail the legacy gateway check; authentication is still strictly enforced inside `supabase/functions/analyze/index.ts` via `supabase.auth.getUser(token)`.
+- Expected output: `Deployed Functions on project YOUR_PROJECT_REF: analyze`
+
+### Step 2.6 — Verify the Deployment & Grants
+1. **Verify the Edge Function responds** (`200` instead of `404`):
+   ```powershell
+   Invoke-WebRequest -Method OPTIONS -Uri "https://YOUR_PROJECT_REF.supabase.co/functions/v1/analyze" | Select-Object StatusCode
+   ```
+2. **Confirm table grants on existing projects:** If your tables were created before the grant statements were added, run this in **Supabase Dashboard → SQL Editor → New query**:
+   ```sql
+   grant usage on schema public to authenticated, service_role;
+   grant select, insert, update, delete on public.analyses, public.analysis_images, public.user_settings to authenticated, service_role;
+   grant usage, select on all sequences in schema public to authenticated, service_role;
+   ```
+3. **End-to-end test:** Open `http://localhost:5173`, sign up or sign in, upload a chart screenshot, and click **Analyze Chart** to confirm a **BUY / SELL / WAIT** plan saves to Postgres & Storage.
+
+### Quick Troubleshooting (Step 2)
+- **`401 Authentication required`:** Sign out and sign back in on the frontend to refresh your session token.
+- **`42501 permission denied for table analyses`:** Run the 3-line SQL `GRANT` block in Step 2.6 above.
+- **`Gemini API key missing` / `502`:** Re-run `npx.cmd supabase secrets set GEMINI_API_KEY="AIza..."` or save your key in the **Settings** tab.
 
 ---
 
