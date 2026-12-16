@@ -7,7 +7,7 @@ const TIMEFRAMES = ["1M", "5M", "15M", "30M", "1H", "4H", "1D", "1W"];
 export default function SettingsPage({ settings, onUpdated }) {
   const [form, setForm] = useState({
     vision_provider: "gemini",
-    gemini_model: "gemini-2.5-flash",
+    gemini_model: "gemini-3.5-flash-lite",
     gemini_api_key: "",
     default_risk_percent: "1.0",
     default_min_rr: "1.5",
@@ -24,7 +24,7 @@ export default function SettingsPage({ settings, onUpdated }) {
     if (settings) {
       setForm({
         vision_provider: settings.vision_provider || "gemini",
-        gemini_model: settings.gemini_model || "gemini-2.5-flash",
+        gemini_model: settings.gemini_model || "gemini-3.5-flash-lite",
         gemini_api_key: "",
         default_risk_percent: String(settings.default_risk_percent ?? 1.0),
         default_min_rr: String(settings.default_min_rr ?? 1.5),
@@ -85,8 +85,8 @@ export default function SettingsPage({ settings, onUpdated }) {
           Analysis &amp; Guardrail Settings
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          Preferences are stored in SQLite and override <code>.env</code>{" "}
-          defaults.
+          Preferences are saved to your active backend (Supabase or local SQLite
+          override of <code>.env</code> defaults).
         </p>
       </div>
 

@@ -3,6 +3,7 @@
 import os
 from functools import lru_cache
 from pathlib import Path
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +16,7 @@ FRONTEND_DIST_DIR = REPO_ROOT / "frontend" / "dist"
 
 class Settings(BaseSettings):
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     vision_provider: str = "gemini"
     default_risk_percent: float = 1.0
     default_min_rr: float = 1.5
@@ -31,6 +32,15 @@ class Settings(BaseSettings):
     # MetaTrader 5 & Execution Guardrails
     broker_provider: str = "simulated"  # "mt5" | "simulated"
     mt5_login: int | None = None
+
+    @field_validator("mt5_login", mode="before")
+    @classmethod
+    def _empty_str_to_none(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
     mt5_password: str = ""
     mt5_server: str = ""
     mt5_path: str = ""

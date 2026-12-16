@@ -8,7 +8,7 @@ from app.providers.mock import MockVisionProvider
 def get_vision_provider(
     provider_name: str,
     api_key: str = "",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.5-flash-lite",
 ) -> VisionProvider:
     normalized = (provider_name or "gemini").strip().lower()
     if normalized == "gemini":

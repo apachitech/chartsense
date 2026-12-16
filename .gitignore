@@ -13,6 +13,9 @@ backend/.venv/
 # Local SQLite DB & uploaded screenshots
 backend/data/
 
+# Supabase CLI temporary link cache
+supabase/.temp/
+
 # Frontend
 frontend/node_modules/
 frontend/dist/

@@ -29,13 +29,13 @@ def _extract_json_dict(raw_text: str) -> dict[str, Any]:
 class GeminiVisionProvider(VisionProvider):
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite") -> None:
         if not api_key or api_key.strip() in {"", "your_gemini_api_key_here"}:
             raise ProviderError(
                 "GEMINI_API_KEY is missing. Add it to .env or Settings, or switch provider to 'mock' for offline demo."
             )
         self.api_key = api_key.strip()
-        self.model = model.strip() or "gemini-2.5-flash"
+        self.model = model.strip() or "gemini-3.5-flash-lite"
 
     def _call_sync(self, images: list[ChartImageInput], prompt: str) -> dict[str, Any]:
         client = genai.Client(api_key=self.api_key)

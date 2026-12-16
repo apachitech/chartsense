@@ -39,7 +39,7 @@ The key is saved locally in ChartSense's SQLite database (`backend/data/chartsen
 2. Open `.env` and fill in your key:
    ```env
    GEMINI_API_KEY=AIza...your_actual_key_here
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    VISION_PROVIDER=gemini
    ```
 3. Restart the backend (`uvicorn`) so it loads the updated `.env`.
@@ -48,8 +48,8 @@ The key is saved locally in ChartSense's SQLite database (`backend/data/chartsen
 
 ## 3. Model & Offline Demo Options
 
-- **`gemini-2.5-flash`** *(default)*: Fast, cost-effective vision model suitable for single and multi-timeframe chart analysis.
-- **`gemini-2.5-pro`**: Higher-reasoning model option if you want deeper chart interpretation (update **Gemini Model** in Settings or `GEMINI_MODEL` in `.env`).
+- **`gemini-3.5-flash-lite`** *(default)*: Fast, cost-effective vision model suitable for single and multi-timeframe chart analysis.
+- **`gemini-3.5-flash` / higher-reasoning Gemini models**: Optional alternative if you want deeper chart interpretation (update **Gemini Model** in Settings or `GEMINI_MODEL` in `.env`).
 - **Offline Mock Mode (`mock`)**: If you want to test the UI, guardrails, sizing, and trade journal without calling Google's API, set **Vision Provider** to `Mock Provider (offline demo)` in Settings (or `VISION_PROVIDER=mock` in `.env`).
 
 ---
@@ -68,5 +68,5 @@ The key is saved locally in ChartSense's SQLite database (`backend/data/chartsen
 | --- | --- | --- |
 | `GEMINI_API_KEY is missing` | Placeholder or empty key | Save your real key in **Settings** or `.env` (and restart backend if editing `.env`), or switch to `mock`. |
 | `401` / `403` / `API_KEY_INVALID` | Typo, extra spaces, or revoked key | Re-copy the key from Google AI Studio and save again. |
-| `429` / Quota / Rate limit exceeded | Free-tier requests-per-minute or daily limit reached | Wait briefly and retry, switch to `gemini-2.5-flash`, or enable billing in Google AI Studio. |
+| `429` / Quota / Rate limit exceeded | Free-tier requests-per-minute or daily limit reached | Wait briefly and retry, switch to `gemini-3.5-flash-lite`, or enable billing in Google AI Studio. |
 | Multi-timeframe error or timeout | Very large images | Use standard PNG/JPG screenshots under 10 MB each. |

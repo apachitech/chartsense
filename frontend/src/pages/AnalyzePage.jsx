@@ -148,7 +148,7 @@ export default function AnalyzePage({ settings, onSavedAnalysis }) {
   const providerLabel =
     settings?.vision_provider === "mock"
       ? "mock (offline)"
-      : `${settings?.gemini_model || "gemini-2.5-flash"}`;
+      : `${settings?.gemini_model || "gemini-3.5-flash-lite"}`;
 
   return (
     <div className="space-y-6">

@@ -77,7 +77,7 @@ Copy-Item .env.example .env
 Edit `.env`:
 ```env
 GEMINI_API_KEY=your_real_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 VISION_PROVIDER=gemini
 DEFAULT_RISK_PERCENT=1.0
 DEFAULT_MIN_RR=1.5

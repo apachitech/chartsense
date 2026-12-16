@@ -179,7 +179,7 @@ Deno.serve(async (req: Request) => {
   const geminiModel = String(
     userSettings?.gemini_model ||
       Deno.env.get("GEMINI_MODEL") ||
-      "gemini-2.5-flash"
+      "gemini-3.5-flash-lite"
   ).trim();
 
   const geminiApiKey = String(

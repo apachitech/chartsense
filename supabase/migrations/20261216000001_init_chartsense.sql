@@ -45,7 +45,7 @@ create index if not exists idx_analysis_images_analysis_order
 create table if not exists public.user_settings (
   user_id uuid primary key references auth.users (id) on delete cascade,
   vision_provider text not null default 'gemini' check (vision_provider in ('gemini', 'mock')),
-  gemini_model text not null default 'gemini-2.5-flash',
+  gemini_model text not null default 'gemini-3.5-flash-lite',
   gemini_api_key text not null default '',
   default_risk_percent double precision not null default 1.0 check (default_risk_percent > 0 and default_risk_percent <= 25),
   default_min_rr double precision not null default 1.5 check (default_min_rr >= 0.5 and default_min_rr <= 10),

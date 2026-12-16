@@ -57,7 +57,7 @@ npx.cmd supabase link --project-ref YOUR_PROJECT_REF
 ### Step 2.4 — Save Your Gemini API Key as a Supabase Secret
 Replace `AIzaYOUR_REAL_KEY_HERE` with your actual Gemini API key:
 ```powershell
-npx.cmd supabase secrets set GEMINI_API_KEY="AIzaYOUR_REAL_KEY_HERE" GEMINI_MODEL="gemini-2.5-flash" VISION_PROVIDER="gemini" DEFAULT_MIN_RR="1.5"
+npx.cmd supabase secrets set GEMINI_API_KEY="AIzaYOUR_REAL_KEY_HERE" GEMINI_MODEL="gemini-3.5-flash-lite" VISION_PROVIDER="gemini" DEFAULT_MIN_RR="1.5"
 ```
 Confirm the secrets are registered (prints names and hashes, never raw values):
 ```powershell

@@ -331,7 +331,7 @@ export async function fetchSettings() {
     const key = data?.gemini_api_key || "";
     return {
       vision_provider: data?.vision_provider || "gemini",
-      gemini_model: data?.gemini_model || "gemini-2.5-flash",
+      gemini_model: data?.gemini_model || "gemini-3.5-flash-lite",
       has_api_key: Boolean(key),
       api_key_masked: maskSecret(key),
       default_risk_percent: Number(data?.default_risk_percent ?? 1.0),
@@ -359,7 +359,7 @@ export async function saveSettings(payload) {
       vision_provider:
         payload.vision_provider ?? existing?.vision_provider ?? "gemini",
       gemini_model:
-        (payload.gemini_model ?? existing?.gemini_model ?? "gemini-2.5-flash").trim(),
+        (payload.gemini_model ?? existing?.gemini_model ?? "gemini-3.5-flash-lite").trim(),
       gemini_api_key: payload.clear_api_key
         ? ""
         : payload.gemini_api_key && payload.gemini_api_key.trim()

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.brokers import get_simulated_broker
 from app.brokers.base import BrokerAdapter
+from app.config import Settings
 from app.database import Base, get_db
 from app.main import app
 from app.routers import broker as broker_router
@@ -209,3 +210,9 @@ def test_live_mt5_account_blocked_when_allow_live_false(
     )
     assert resp.status_code == 403
     assert "MT5_ALLOW_LIVE=false" in resp.json()["detail"]
+
+
+def test_settings_empty_mt5_login_coerced_to_none() -> None:
+    assert Settings(mt5_login="", _env_file=None).mt5_login is None
+    assert Settings(mt5_login="   ", _env_file=None).mt5_login is None
+    assert Settings(mt5_login="123456", _env_file=None).mt5_login == 123456

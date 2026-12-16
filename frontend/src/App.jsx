@@ -25,7 +25,7 @@ const TABS = [
 
 const DEFAULT_SETTINGS = {
   vision_provider: "gemini",
-  gemini_model: "gemini-2.5-flash",
+  gemini_model: "gemini-3.5-flash-lite",
   has_api_key: false,
   api_key_masked: "",
   default_risk_percent: 1.0,

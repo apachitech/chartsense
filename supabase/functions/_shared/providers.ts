@@ -110,7 +110,7 @@ export class GeminiVisionProvider implements VisionProvider {
   private readonly apiKey: string;
   private readonly model: string;
 
-  constructor(apiKey: string, model: string = "gemini-2.5-flash") {
+  constructor(apiKey: string, model: string = "gemini-3.5-flash-lite") {
     const cleaned = (apiKey || "").trim();
     if (!cleaned || cleaned === "your_gemini_api_key_here") {
       throw new ProviderError(
@@ -118,7 +118,7 @@ export class GeminiVisionProvider implements VisionProvider {
       );
     }
     this.apiKey = cleaned;
-    this.model = (model || "").trim() || "gemini-2.5-flash";
+    this.model = (model || "").trim() || "gemini-3.5-flash-lite";
   }
 
   async analyzeCharts(
@@ -170,9 +170,10 @@ export class GeminiVisionProvider implements VisionProvider {
     const contentParts = content?.parts as
       | Array<Record<string, unknown>>
       | undefined;
-    const text = contentParts?.find((p) => typeof p.text === "string")?.text as
-      | string
-      | undefined;
+    const text = (
+      contentParts?.find((p) => typeof p.text === "string" && !p.thought)
+        ?.text ?? contentParts?.find((p) => typeof p.text === "string")?.text
+    ) as string | undefined;
 
     if (!text) {
       throw new ProviderError("Gemini API returned an empty response.");
@@ -300,7 +301,7 @@ export class MockVisionProvider implements VisionProvider {
 export function getVisionProvider(
   providerName: string,
   apiKey: string = "",
-  model: string = "gemini-2.5-flash"
+  model: string = "gemini-3.5-flash-lite"
 ): VisionProvider {
   const normalized = (providerName || "gemini").trim().toLowerCase();
   if (normalized === "gemini") {
