@@ -105,6 +105,15 @@ function extractJsonObject(rawText: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+export function isRetryableGeminiError(status: number, message: string): boolean {
+  if ([429, 500, 502, 503, 504].includes(status)) return true;
+  return /high demand|overloaded|temporarily unavailable|try again later|rate limit|resource_exhausted/i.test(
+    message
+  );
+}
+
+const RETRY_DELAYS_MS = [1500, 3500];
+
 export class GeminiVisionProvider implements VisionProvider {
   readonly name = "gemini";
   private readonly apiKey: string;
@@ -141,25 +150,52 @@ export class GeminiVisionProvider implements VisionProvider {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       this.model
     )}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-          responseSchema: GEMINI_RESPONSE_SCHEMA,
-        },
-      }),
+    const bodyJson = JSON.stringify({
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: "application/json",
+        responseSchema: GEMINI_RESPONSE_SCHEMA,
+      },
     });
 
-    const payload = (await response.json()) as Record<string, unknown>;
-    if (!response.ok) {
+    let payload: Record<string, unknown> = {};
+    let lastError = "Gemini API request failed.";
+    const maxAttempts = RETRY_DELAYS_MS.length + 1;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: bodyJson,
+        });
+      } catch (err) {
+        lastError = `Gemini API network error: ${String(err)}`;
+        if (attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt - 1]));
+          continue;
+        }
+        throw new ProviderError(lastError);
+      }
+
+      payload = (await response.json().catch(() => ({}))) as Record<
+        string,
+        unknown
+      >;
+      if (response.ok) {
+        break;
+      }
+
       const errObj = payload.error as Record<string, unknown> | undefined;
-      const msg = errObj?.message || `HTTP ${response.status}`;
-      throw new ProviderError(`Gemini API request failed: ${String(msg)}`);
+      const msg = String(errObj?.message || `HTTP ${response.status}`);
+      lastError = `Gemini API request failed: ${msg}`;
+      if (attempt < maxAttempts && isRetryableGeminiError(response.status, msg)) {
+        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt - 1]));
+        continue;
+      }
+      throw new ProviderError(lastError);
     }
 
     const candidates = payload.candidates as

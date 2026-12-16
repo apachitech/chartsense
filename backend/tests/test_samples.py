@@ -212,3 +212,11 @@ def test_health_and_spa_serving(
 
     missing_api = client.get("/api/nonexistent")
     assert missing_api.status_code == 404
+
+
+def test_gemini_retryable_error_classifier() -> None:
+    from app.providers.gemini import _is_retryable_error
+
+    assert _is_retryable_error(RuntimeError("503 This model is currently experiencing high demand."))
+    assert _is_retryable_error(RuntimeError("429 RESOURCE_EXHAUSTED"))
+    assert not _is_retryable_error(RuntimeError("400 API key not valid"))

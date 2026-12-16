@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { bytesToBase64 } from "../functions/_shared/base64.ts";
 import { buildAnalysisPrompt } from "../functions/_shared/prompt.ts";
+import {
+  GeminiVisionProvider,
+  isRetryableGeminiError,
+} from "../functions/_shared/providers.ts";
 import { calculatePositionSizing } from "../functions/_shared/sizing.ts";
 import type { RawTradePlan } from "../functions/_shared/types.ts";
 import {
@@ -236,4 +240,62 @@ test("live price deviation and imminent news trigger WAIT/warnings", () => {
   assert.equal(validated.guardrail_triggered, true);
   assert.ok(validated.warnings.some((w) => w.toLowerCase().includes("deviates")));
   assert.ok(validated.warnings.some((w) => w.toLowerCase().includes("high-impact")));
+});
+
+test("GeminiVisionProvider retries transient 503 high-demand errors and skips thought parts", async () => {
+  assert.equal(
+    isRetryableGeminiError(503, "This model is currently experiencing high demand."),
+    true
+  );
+  assert.equal(isRetryableGeminiError(400, "API key not valid"), false);
+
+  const origFetch = globalThis.fetch;
+  const origSetTimeout = globalThis.setTimeout;
+  let calls = 0;
+
+  // Fast-forward retry delays inside unit test
+  globalThis.setTimeout = ((fn: (...args: unknown[]) => void) =>
+    origSetTimeout(fn, 0)) as typeof setTimeout;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    if (calls === 1) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            message:
+              "This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+          },
+        }),
+        { status: 503, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { thought: true, text: "thinking scratchpad" },
+                { text: JSON.stringify({ signal: "WAIT", confidence: 40 }) },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  }) as typeof fetch;
+
+  try {
+    const provider = new GeminiVisionProvider("AIzaTestKeyForUnitTest", "gemini-3.5-flash-lite");
+    const out = await provider.analyzeCharts(
+      [{ data: new Uint8Array([1, 2, 3]), mimeType: "image/png", timeframe: "1H", filename: "c.png" }],
+      "test prompt"
+    );
+    assert.equal(calls, 2);
+    assert.equal(out.signal, "WAIT");
+  } finally {
+    globalThis.fetch = origFetch;
+    globalThis.setTimeout = origSetTimeout;
+  }
 });
